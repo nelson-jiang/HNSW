@@ -1,0 +1,32 @@
+#pragma once
+// -----------------------------------------------------------------------------
+// completion_strategy_manager.hpp
+//
+// Manager for completion strategies - allows users to choose how to complete the k-NN search optimization
+// -----------------------------------------------------------------------------
+
+#include "completion_strategy_base.hpp"
+#include <string>
+#include <stdexcept>
+
+
+struct CompletionStrategyFactory{ // start of struct CompletionStrategyFactory declaration
+
+
+    CompletionStrategyFactory() = default; // default constructor
+    
+    
+    CompletionStrategyBase* getStrategy(const std::string& name){ // start of function getStrategy definition
+        
+        // Get a reference to a specific strategy (for configuration)
+
+        if(name == "SIMPLE"){return new SimpleKNNStrategy();}
+        else if(name == "BEAM"){return new BeamSearchStrategy();}
+        else{throw std::runtime_error("Strategy not found: " + name);}
+        
+    } // end of function getStrategy definition
+
+
+};  // end of struct CompletionStrategyFactory declaration
+
+
