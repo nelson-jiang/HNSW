@@ -153,33 +153,53 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
         }
 
                                                              /* Grab the closest closest_matches training points from the sample */
+        std::vector<std::pair<StoredResults, double>> matched_with_distances;
+        matched_with_distances.reserve(matched_queries.size());
 
-        std::sort(matched_queries.begin(), matched_queries.end(), [&](const StoredResults& a, const StoredResults& b){return distance(q, a.training_point) < distance(q, b.training_point);}); // sort the matched_queries container by distance to the query
-        prepooling_dc += matched_queries.size(); // update the distance computations for the prepooling phase
-        if(matched_queries.size() > static_cast<size_t>(closest_matches)){matched_queries.resize(closest_matches);} // only keep the closest closest_matches results
+        for(auto stored_result : matched_queries){
+            double d_qt = distance(q, stored_result.training_point);
+            matched_with_distances.emplace_back(stored_result, d_qt);
+            prepooling_dc++;
+        }
+
+        std::sort(matched_with_distances.begin(), matched_with_distances.end(), [](const auto& a, const auto& b){return a.second < b.second;}); // sort by d_qt
+
+        if(matched_with_distances.size() > static_cast<size_t>(closest_matches)){matched_with_distances.resize(closest_matches);} // keep only the closest matches
+
+        matched_queries.clear();
+        std::vector<double> dqt_vec;
+        for(auto& [stored_result, d_qt] : matched_with_distances){
+            matched_queries.push_back(stored_result);
+            dqt_vec.push_back(d_qt);
+        }
 
         
         
-                                                                   /* Heuristics Phase*/
+        
+                                                                       /* Heuristics Phase*/
 
-        HeuristicsStrategyFactory hsm; // instantiate a HeuristicsStrategyFactory instance
-        HeuristicsStrategyBase* hs = hsm.getStrategy(heuristic_name); // get a ptr to the Heuristic Strategy via the HeuristicsStrategyFactory
+        HeuristicsStrategyFactory hsf; // instantiate a HeuristicsStrategyFactory instance
+        HeuristicsStrategyBase* hs = hsf.getStrategy(heuristic_name); // get a ptr to the Heuristic Strategy via the HeuristicsStrategyFactory
                                                                              // base ptr is pointing to a der. class instance is allowed
-        std::vector<std::pair<int,double>> post_heuristics_candidates = hs->filter(/*put some args here */); // filter the candidates via POLYMORPHISM
+        std::vector<std::pair<int,double>> post_heuristics_candidates = hs->filter(matched_queries, dqt_vec, q, budget, this); // filter the candidates via POLYMORPHISM
                                                                                                                  // filter(.) is virtual so it will dispatch to the appropriate class's filter(.) method
 
 
     
+
+                                                                                                                 
                                                                      /* Completion Phase */
 
-        CompletionStrategyFactory csm; // instantiate a CompletionStrategyFactory instance
-        CompletionStrategyBase* cs = csm.getStrategy(completion_name); // get a ptr to the Completion Strategy via the CompletionStrategyFactory
+        CompletionStrategyFactory csf; // instantiate a CompletionStrategyFactory instance
+        CompletionStrategyBase* cs = csf.getStrategy(completion_name); // get a ptr to the Completion Strategy via the CompletionStrategyFactory
                                                                           // base ptr is pointing to a der. class instance is allowed
-        kNN = cs->complete(/* vector of pairs */, k, budget); // complete the k-NN search via POLYMORPHISM
+        kNN = cs->complete(post_heuristics_candidates, q, k, ef, budget, this); // complete the k-NN search via POLYMORPHISM
                                                                  // complete(.) is virtual so it will dispatch to the appropriate class's complete(.) method
-         
-
         
+
+
+
+        t.addSearchStatistic(zzd_dc, gl_dc, prepooling_dc, heuristic_dc, completion_dc);
         SearchResults query_search_results(current_query_glep, kNN, kNN_distances); // instantiate a SearchResults instance for the current query
         return query_search_results; // return the SearchResults instance
 

@@ -39,40 +39,15 @@ class AugmentedHNSW : public BaseHNSW{ // start of AugmentedHNSW class declarati
            int heuristic_dc; // heuristic distance computations for a SINGLE query
            int completion_dc; // completion distance computations for a SINGLE query
 
+           friend class BeamSearchStrategy;
+           friend class SimpleKNNStrategy;
 
 
-
-           std::vector<int> searchLayerAugmented(const Point &q, int ep, int ef, int lc /*int budget, const std::string& stage*/);
+           std::vector<int> searchLayerAugmented(const Point &q, int ep, int ef, int lc /* int budget, const std::string& stage */);
 
            std::vector<double> distance_to_neighbors(const Point& q, const std::vector<int>& neighbors_ids); // a private method for computing the distances to the neighbors
 
-           
-
-
-
-
-
-           // a private method here for finding ground layer entry point
-              // searchKNN will call this method
-            
-
-           // a private method here for finding matching training points
-
-
-
-
-
-           // a private method here for taking random maxMatches training points
-
-           // a private method here for taking closest training points
-
-
-           
-           // 
-
-    
-    
-           
+      
 
 
 }; // end of AugmentedHNSW class declaration

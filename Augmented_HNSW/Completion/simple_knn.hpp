@@ -14,7 +14,7 @@ class SimpleKNNStrategy : public CompletionStrategyBase { // start of class Simp
 
         SimpleKNNStrategy() = default; // default constructor
         
-        std::vector<int> complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, int k, int ef, int budget) override;
+        std::vector<int> complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, const Point& q, int k, int ef, int budget, AugmentedHNSW* const ahnsw) override;
             
 };  // end of class SimpleKNNStrategy declaration
 

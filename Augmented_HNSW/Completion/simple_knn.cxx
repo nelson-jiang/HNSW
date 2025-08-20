@@ -6,7 +6,7 @@
 
 /* put includes here */
 
-std::vector<int> SimpleKNNStrategy::complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, int k, int budget) { // start of function complete(.) definition
+std::vector<int> SimpleKNNStrategy::complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, const Point& q, int k, int ef, int budget, AugmentedHNSW* const ahnsw) { // start of function complete(.) definition
     
     
     // Simple k-NN: just sort the pre-computed distances and take top-k

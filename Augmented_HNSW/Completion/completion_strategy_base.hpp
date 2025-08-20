@@ -17,7 +17,7 @@ class CompletionStrategyBase { // start of class CompletionStrategyBase declarat
         CompletionStrategyBase() = default; // default constructor
         virtual ~CompletionStrategyBase() = default; // default destructor
         
-        virtual std::vector<int> complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, int k, int ef, int budget) = 0; // abstract method
+        virtual std::vector<int> complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, const Point& q, int k, int ef, int budget, AugmentedHNSW* const ahnsw) = 0; // abstract method
     
  
 };  // end of class CompletionStrategyBase declaration
