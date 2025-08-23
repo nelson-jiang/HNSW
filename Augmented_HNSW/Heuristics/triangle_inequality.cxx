@@ -4,12 +4,20 @@
 // Implementation of the Triangle Inequality heuristic for HNSW optimization.
 // -----------------------------------------------------------------------------
 
-/* put includes here */
+#include "triangle_inequality.hpp"
+#include "../Core/augmentedHNSW.hpp"
+#include "../StoredResults/storedResults.hpp"
+
+#include <vector>
+#include <utility>
+#include <unordered_map>
+#include <algorithm>
+#include <cmath>
 
 
 
 
-std::vector<std::pair<int, double>>TriangleInequalityHeuristic::filter(std::vector<StoredResults>& matched_queries, const std::vector<double>& d_qt, const Point& q, int budget, AugmentedHNSW* const ahnsw){ // start of method filter(.) defn.
+std::vector<std::pair<int, double>> TriangleInequalityHeuristic::filter(std::vector<StoredResults>& matched_queries, const std::vector<double>& d_qt, const Point& q, int budget, AugmentedHNSW* const ahnsw){ // start of method filter(.) defn.
 
 
 
@@ -33,15 +41,15 @@ std::vector<std::pair<int, double>>TriangleInequalityHeuristic::filter(std::vect
         double distance_q_training = d_qt[i]; // distance between q and this training point
 
 
-        for(size_t j = 0; j < stored_results.neighbor_id.size(); ++j){ // for each neighbor (aka candidate) of this training point
+        for(size_t j = 0; j < stored_result.neighbor_ids.size(); ++j){ // for each neighbor (aka candidate) of this training point
             
-            int candidate_id = stored_result.neighbor_id[j];
+            int candidate_id = stored_result.neighbor_ids[j];
             double d_candidate_training = stored_result.distances[j]; // distance between this training point and this candidate (aka a neighbor of training)
 
             double lower_bound = std::abs(distance_q_training - d_candidate_training); // compute the lower bound for this candidate
 
             if(candidate_lower_bounds.find(candidate_id) == candidate_lower_bounds.end()){candidate_lower_bounds[candidate_id] = lower_bound;}
-            else{candidate_lower_bounds[candidate_id] = std::max(lower_bound, candidate_lower_bounds[candidate_id])} // this is handling the multiple lower-bounds case ---- keep the larger one
+            else{candidate_lower_bounds[candidate_id] = std::max(lower_bound, candidate_lower_bounds[candidate_id]);} // this is handling the multiple lower-bounds case ---- keep the larger one
 
         }
 
@@ -65,7 +73,7 @@ std::vector<std::pair<int, double>>TriangleInequalityHeuristic::filter(std::vect
        
         if(ahnsw->zzd_dc + ahnsw->gl_dc + ahnsw->prepooling_dc + ahnsw->heuristic_dc + ahnsw->completion_dc >= budget){break;} // if the budget is exhausted, break
 
-        Point candidate_point = ahnsw->pointGetter(candidate_id);
+        const Point& candidate_point = ahnsw->pointGetter(candidate_id);
 
         double d_qc = ahnsw->distance(q, candidate_point); // compute the distance between q and this candidate
 
@@ -76,7 +84,7 @@ std::vector<std::pair<int, double>>TriangleInequalityHeuristic::filter(std::vect
 
 
 
-   std::sort(filtered_candidates.begin(), filtered_candidates.end(), [](const auto& a, const auto&b){return a.second < b.second;});
+   std::sort(filtered_candidates.begin(), filtered_candidates.end(), [](const auto& a, const auto& b){return a.second < b.second;});
    return filtered_candidates;
 
 

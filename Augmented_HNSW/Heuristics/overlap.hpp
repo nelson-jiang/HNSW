@@ -5,7 +5,9 @@
 // Overlap heuristic that prioritizes candidates by frequency
 // -----------------------------------------------------------------------------
 
-
+#include "heuristic_base.hpp"
+#include <vector>
+#include <utility>
 
 class OverlapHeuristic : public HeuristicBase { // start of class OverlapHeuristic declaration
 

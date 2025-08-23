@@ -4,10 +4,14 @@
 // Simple overlap-based heuristic implementation
 // -----------------------------------------------------------------------------
 
-/* put includes here */
+#include "overlap.hpp"
+#include "../Core/augmentedHNSW.hpp"
+#include "../StoredResults/storedResults.hpp"
 
-
-
+#include <vector>
+#include <utility>
+#include <unordered_map>
+#include <algorithm>
 
 
 
@@ -28,7 +32,7 @@ std::vector<std::pair<int, double>> OverlapHeuristic::filter(std::vector<StoredR
     std::sort(candidates_sorted.begin(), candidates_sorted.end(), [](const auto& a, const auto& b){ // sorting that candidates_sorted container
         if(a.second != b.second){return a.second > b.second;} // first sort by frequency in descending order --- most frequent comes first
         return a.first < b.first; // for frequecy ties, sort by candidate_id in ascending order -- lower id comes first
-    })
+    });
         
                                              /* Starting from the most frequent candidates, evaluate d(q,c) for each candidate until the budget is exhausted */
     

@@ -6,13 +6,15 @@
 // Each heuristic can be independently chosen and applied by the user.
 // -----------------------------------------------------------------------------
 
-/* put includes here */
+#include "../Core/augmentedHNSW.hpp"
+#include "../StoredResults/storedResults.hpp"
+
+#include <vector>
+#include <utility>
 
 
 
 
-
-// Base class for all heuristics
 class HeuristicBase { // start of class HeuristicBase declaration
 
     public:

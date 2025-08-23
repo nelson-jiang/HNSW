@@ -6,6 +6,9 @@
 // -----------------------------------------------------------------------------
 
 #include "completion_strategy_base.hpp"
+#include "simple_knn.hpp"
+#include "beam_search.hpp"
+
 #include <string>
 #include <stdexcept>
 
@@ -21,8 +24,8 @@ struct CompletionStrategyFactory{ // start of struct CompletionStrategyFactory d
         // Get a reference to a specific strategy (for configuration)
 
         if(name == "SIMPLE"){return new SimpleKNNStrategy();}
-        else if(name == "BEAM"){return new BeamSearchStrategy();}
-        else{throw std::runtime_error("Strategy not found: " + name);}
+        if(name == "BEAM"){return new BeamSearchStrategy();}
+        else{throw std::invalid_argument("Strategy not found: " + name);}
         
     } // end of function getStrategy definition
 

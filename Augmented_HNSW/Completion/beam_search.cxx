@@ -2,7 +2,16 @@
 // beam_search_strategy.cxx
 // -----------------------------------------------------------------------------
 
-/* put includes here */
+#include "beam_search.hpp"
+#include "completion_strategy_base.hpp"
+#include "../Core/augmentedHNSW.hpp"
+
+#include <vector>
+#include <utility>
+#include <unordered_set>
+#include <queue>
+#include <functional>
+#include <algorithm>
 
 
 std::vector<int> BeamSearchStrategy::complete(std::vector<std::pair<int,double>>& post_heuristics_candidates, const Point& q, int k, int ef, int budget, AugmentedHNSW* const ahnsw) { // start of BeamSearchStrategy's function complete(.) definition
@@ -67,7 +76,7 @@ std::vector<int> BeamSearchStrategy::complete(std::vector<std::pair<int,double>>
     
     // W contains our best candidates, but we need to extract them properly
         // First collect all results from W
-    std::vector<std::pair<double, int>> results;
+    std::vector<std::pair<double, int>> results; results.reserve(W.size());
     while (!W.empty()) {
         results.push_back({W.top().first, W.top().second});
         W.pop();

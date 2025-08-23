@@ -1,3 +1,5 @@
+#pragma once
+
 #include <string>
 #include <map>
 #include "../StoredResults/storedResults.hpp"
@@ -15,3 +17,5 @@ struct Configs{ // start of Configs struct defn.
 
 
 }; // end of Configs struct defn.
+
+

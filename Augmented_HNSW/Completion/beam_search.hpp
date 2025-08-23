@@ -3,7 +3,11 @@
 // beam_search_strategy.hpp
 // -----------------------------------------------------------------------------
 
-/* put includes here*/
+#include "completion_strategy_base.hpp"
+#include "../Core/augmentedHNSW.hpp" // for AugmentedHNSW class and for Point alias
+
+#include <vector>
+#include <utility> 
 
 
 class BeamSearchStrategy : public CompletionStrategyBase { // start of class BeamSearchStrategy declaration

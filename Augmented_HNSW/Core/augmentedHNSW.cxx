@@ -13,37 +13,15 @@
 #include <string>
 #include <map>
 #include <algorithm>
+#include <random>
+
 #include "augmentedHNSW.hpp"
 #include "../SearchResults/searchResults.hpp"
 #include "../StoredResults/storedResults.hpp"
-
-
-
-
-
-
-/*
-#include "../HNSW_Heuristics/heuristic_manager.hpp"
-#include "../HNSW_Heuristics/heuristic_base.hpp"
-#include "../HNSW Completion Phase/completion_strategy_manager.hpp"
-#include "../HNSW Completion Phase/beam_search_strategy.hpp"
-#include <queue>
-#include <unordered_set>
-#include <algorithm>
-#include <random>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
-#include <tuple>
-#include <fstream> // Added for file operations
-#include <iostream> // Added for debug output
-#include <set>     // Added for std::set
-#include <map>     // Added for std::map
-
-#include "../HNSW_Heuristics/triangle_inequality_heuristic.hpp" // Added for Triangle Inequality
-#include "../HNSW_Heuristics/overlap_heuristic.hpp" // Added for Overlap Heuristic
-
-*/
+#include "../Heuristics/heuristic_factory.hpp"
+#include "../Heuristics/heuristic_base.hpp"
+#include "../Completion/completion_strategy_factory.hpp"
+#include "../Completion/completion_strategy_base.hpp"
 
 
 
@@ -101,9 +79,7 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
         
         auto range = cache_ptr->equal_range(current_query_glep); // grab all entries with the current_query_glep as the KEY
         
-        for(auto it = range.first; it != range.second; ++it){ // putting all the matching StoredResults into the matched_queries container
-            matched_queries.push_back(it->second);
-        }
+        for(auto it = range.first; it != range.second; ++it){matched_queries.push_back(it->second);} // putting all the matching StoredResults into the matched_queries container
     }
     
     
@@ -152,7 +128,7 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
 
         }
 
-                                                             /* Grab the closest closest_matches training points from the sample */
+                                                             /* Grab the closest closest_matches training points from the sample also storing d(q,t) */
         std::vector<std::pair<StoredResults, double>> matched_with_distances;
         matched_with_distances.reserve(matched_queries.size());
 
@@ -178,8 +154,8 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
         
                                                                        /* Heuristics Phase*/
 
-        HeuristicsStrategyFactory hsf; // instantiate a HeuristicsStrategyFactory instance
-        HeuristicsStrategyBase* hs = hsf.getStrategy(heuristic_name); // get a ptr to the Heuristic Strategy via the HeuristicsStrategyFactory
+        HeuristicFactory hsf; // instantiate a HeuristicFactory instance
+        HeuristicBase* hs = hsf.getHeuristic(heuristic_name); // get a ptr to the Heuristic Strategy via the HeuristicsStrategyFactory
                                                                              // base ptr is pointing to a der. class instance is allowed
         std::vector<std::pair<int,double>> post_heuristics_candidates = hs->filter(matched_queries, dqt_vec, q, budget, this); // filter the candidates via POLYMORPHISM
                                                                                                                  // filter(.) is virtual so it will dispatch to the appropriate class's filter(.) method
@@ -201,6 +177,9 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
 
         t.addSearchStatistic(zzd_dc, gl_dc, prepooling_dc, heuristic_dc, completion_dc);
         SearchResults query_search_results(current_query_glep, kNN, kNN_distances); // instantiate a SearchResults instance for the current query
+
+        delete hs; // delete the ptr to the Heuristic Strategy
+        delete cs; // delete the ptr to the Completion Strategy
         return query_search_results; // return the SearchResults instance
 
     } // end of case 2

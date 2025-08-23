@@ -4,12 +4,11 @@
 #include "../SearchResults/searchResults.hpp"
 #include "../StoredResults/storedResults.hpp"
 
+#include <string>
+#include <map>
+#include <vector>
 
-/*
-// Forward declarations
-class HeuristicManager;
-class CompletionStrategyManager;
-*/
+
 
 
 
@@ -41,9 +40,11 @@ class AugmentedHNSW : public BaseHNSW{ // start of AugmentedHNSW class declarati
 
            friend class BeamSearchStrategy;
            friend class SimpleKNNStrategy;
+           friend class OverlapHeuristic;
+           friend class TriangleInequalityHeuristic;
 
 
-           std::vector<int> searchLayerAugmented(const Point &q, int ep, int ef, int lc /* int budget, const std::string& stage */);
+           std::vector<int> searchLayerAugmented(const Point &q, int ep, int ef, int lc, int budget, const std::string& stage);
 
            std::vector<double> distance_to_neighbors(const Point& q, const std::vector<int>& neighbors_ids); // a private method for computing the distances to the neighbors
 

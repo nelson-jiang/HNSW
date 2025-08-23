@@ -7,6 +7,10 @@
 // -----------------------------------------------------------------------------
 
 #include "completion_strategy_base.hpp"
+#include "../Core/augmentedHNSW.hpp" // for AugmentedHNSW class and for Point alias
+
+#include <vector>
+#include <utility>
 
 class SimpleKNNStrategy : public CompletionStrategyBase { // start of class SimpleKNNStrategy declaration
 

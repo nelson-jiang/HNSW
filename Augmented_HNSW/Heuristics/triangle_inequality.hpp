@@ -4,7 +4,9 @@
 
 // -----------------------------------------------------------------------------
 
-
+#include "heuristic_base.hpp"
+#include <vector>
+#include <utility>
 
 class TriangleInequalityHeuristic : public HeuristicBase { // start of class TriangleInequalityHeuristic declaration
 

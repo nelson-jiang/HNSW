@@ -28,6 +28,8 @@ class BaseHNSW{ // start of BaseHNSW class declaration
         void saveIndex(const std::string& filename) const;
         void loadIndex(const std::string& filename);
 
+        double distance(const Point &a, const Point &b);
+
 
 
 
@@ -62,7 +64,6 @@ class BaseHNSW{ // start of BaseHNSW class declaration
 
 
         /* Declarations of Protected methods of BaseHNSW */
-        double distance(const Point &a, const Point &b);
         std::vector<int> searchLayer(const Point &q, int ep, int ef, int lc);
         std::vector<int> selectNeighborsSimple(const Point &q, const std::vector<int> &C, int M);
         std::vector<int> selectNeighborsHeuristic(const Point &q, const std::vector<int> &C, int M, int lc, bool extendCandidates, bool keepPrunedConnections);

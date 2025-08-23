@@ -1,8 +1,8 @@
 #include "tracker.hpp"
+#include <vector>
 
 
 
-/* Public method definitions of Tracker */
 
 Tracker::Tracker() : n(0), avg_zzd_dc(0), avg_gl_dc(0), avg_prepooling_dc(0), avg_heuristic_dc(0), avg_completion_dc(0){} // Tracker's Constructor
 
@@ -10,6 +10,8 @@ double Tracker::getAvgDistanceComputations(){return avg_zzd_dc + avg_prepooling_
 
 void Tracker::addSearchStatistic(int zzd_dc, int gl_dc, int prepooling_dc, int heuristic_dc, int completion_dc){ // start of addSearchStatistic(.) method defn.
      
+                                                           /* This is tracking a RUNNING average */
+
         n++; // increment the number of past queries
 
         avg_zzd_dc = (avg_zzd_dc * (n-1) + zzd_dc) / n; // get the old sum, plus the new value then divide by new total

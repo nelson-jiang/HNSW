@@ -6,7 +6,10 @@
 
 // -----------------------------------------------------------------------------
 
-/* put includes here */
+#include "../Core/augmentedHNSW.hpp" // for AugmentedHNSW class and for Point alias
+
+#include <vector>
+#include <utility>
 
 
 
