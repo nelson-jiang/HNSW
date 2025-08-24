@@ -159,23 +159,23 @@ int main(){ // start of main() function
     std::vector<Configs> all_configs = { // a container to store all the configuration instances to test --- there are exactly FIVE
         
         Configs(nullptr, "", ""), // the original HNSW search baseline
-        Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
-        Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
-        Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
-        Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
+        // Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
+        // Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
+        // Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
+        // Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
     };
     
     for(const Configs& each_config : all_configs){ // loop through all the Configurations
                                                                 
         
         std::cout << "Configuration: "; 
-        if(each_config.cache_ptr){std::cout << "Cache " << std::endl;} else{ std::cout << "No Cache --- Original" << std::endl;}
+        if(each_config.cache_ptr){std::cout << "Cache ";} else{ std::cout << "No Cache --- Original" << std::endl;}
         if(!each_config.completion.empty() && !each_config.heuristic.empty()){std::cout << "+ " << each_config.heuristic << " + " << each_config.completion << std::endl;}
         
 
 
 
-        std::vector<int> budgets = {500, 600, 700, 800, 1000, 1100, 1200, 1300, 1400, 1500}; // the Budgets to use for the Augmented Search
+        std::vector<int> budgets = {1000,2000,3000,4000,5000,6000,7000,8000,9000,10000}; // the Budgets to use for the Augmented Search
 
         for(int each_budget : budgets){ // loop through all the Budgets
             
@@ -191,7 +191,7 @@ int main(){ // start of main() function
                 const std::string heuristic_to_use = each_config.heuristic;
                 const std::string completion_to_use = each_config.completion;
                 std::multimap<int, StoredResults>* cache_to_use = each_config.cache_ptr;
-                SearchResults search_results = AHNSW.searchKNNAugmented(current_testing_point, k_to_use, each_budget, heuristic_to_use, completion_to_use, cache_to_use /*remaining parameters set to default*/); // do the Augmented Search
+                SearchResults search_results = AHNSW.searchKNNAugmented(current_testing_point, k_to_use, each_budget, heuristic_to_use, completion_to_use, cache_to_use); // do the Augmented Search
 
                 std::vector<int> kNN = search_results.neighbors_ids; // grab the `predicted`kNN for the current testing point
                 
@@ -222,7 +222,7 @@ int main(){ // start of main() function
 
             // print the results for the current configuration and budget to the console
             if(each_config.cache_ptr){ // current configuration is NOT the original HNSW search === use the optimizations
-                std::cout << "    Average Recall@k: " << avg_recall << std::endl;
+                std::cout << "    Average Recall@10: " << avg_recall << std::endl;
                 std::cout << "    Average Total Distance Computations: " << avg_distance_computations[0] << std::endl;
                 std::cout << "      Average Distance Computations Used for Finding GLEP: " << avg_distance_computations[1] << std::endl;
                 std::cout << "      Average Distance Computations Used for Prepooling: " << avg_distance_computations[3] << std::endl;
@@ -230,7 +230,7 @@ int main(){ // start of main() function
                 std::cout << "      Average Distance Computations Used for Completion Stage: " << avg_distance_computations[5] << std::endl;
             }
             else{ // current configuration is original HNSW search
-                std::cout << "    Average Recall@k: " << avg_recall << std::endl;
+                std::cout << "    Average Recall@10: " << avg_recall << std::endl;
                 std::cout << "    Average Total Distance Computations: " << avg_distance_computations[0] << std::endl;
                 std::cout << "      Average Distance Computations Used for Finding GLEP: " << avg_distance_computations[1] << std::endl;
                 std::cout << "      Average Distance Computations Used for Original HNSW Search: " << avg_distance_computations[2] << std::endl;
@@ -251,6 +251,7 @@ int main(){ // start of main() function
 
     
     delete cache_ptr;
+
 
 
 
@@ -289,3 +290,6 @@ int main(){ // start of main() function
     
 
 } // end of main() function
+
+
+

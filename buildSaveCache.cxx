@@ -85,14 +85,14 @@ int main(){ // start of main() function
         
 
 
-        if((i+1) % 10000 == 0){ // printing progress counter for every 10000 points
+        if((i+1) % 1000 == 0){ // printing progress counter for every 1000 points
             std::cout << "Queried and stored " << (i+1) << " training points" << std::endl;
         }
 
         
     } // end of looping through all of the training points                                         
 
-   
+    // NOTE: Cache was built using ef of 1000 
 
 
                                                                                                      /* Save the Cache */

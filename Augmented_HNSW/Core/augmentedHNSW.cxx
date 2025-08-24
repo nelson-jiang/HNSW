@@ -4,6 +4,7 @@
 // Augmented HNSW implementation 
 // -----------------------------------------------------------------------------
 
+#include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <unordered_set>
@@ -33,11 +34,11 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
     
 
                                                                                     /*  Reset the `pieces` distance computations for a new query */
-    int zzd_dc = 0;
-    int gl_dc = 0;
-    int prepooling_dc = 0;
-    int heuristic_dc = 0;
-    int completion_dc = 0;
+    zzd_dc = 0;
+    gl_dc = 0;
+    prepooling_dc = 0;
+    heuristic_dc = 0;
+    completion_dc = 0;
     
                                                                                         /*  Get the GLEP for the query */
     
@@ -48,7 +49,6 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
     int L = nodes[ep].level; // L is how many total layers there are in the Index
    
 
-    
     for(int lc = L; lc >= 1; --lc) { // Greedy search from top layer (layer L) down to layer 1
                                         // This finds the entry point at every upper layer
 
@@ -211,6 +211,8 @@ std::vector<int> AugmentedHNSW::searchLayerAugmented(const Point &q, int ep, int
     
     
     double d0 = distance(q, nodes[ep].data);
+    if(stage == "ZZD"){zzd_dc++;}
+    if(stage == "GL"){gl_dc++;} 
     C.emplace(d0, ep);
     W.emplace(d0, ep);
     

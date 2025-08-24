@@ -19,7 +19,7 @@ class AugmentedHNSW : public BaseHNSW{ // start of AugmentedHNSW class declarati
           
           AugmentedHNSW(int M, int Mmax, int Mmax0, int efC, double mL); 
 
-          SearchResults searchKNNAugmented(const Point& q, int k, int budget, const std::string& heuristic_name, const std::string& completion_name, std::multimap<int, StoredResults>* cache_ptr,  int ef = 200, int match_threshold = 5, int max_matches = 50, int closest_matches = 20);
+          SearchResults searchKNNAugmented(const Point& q, int k, int budget, const std::string& heuristic_name, const std::string& completion_name, std::multimap<int, StoredResults>* cache_ptr,  int ef = 1000, int match_threshold = 5, int max_matches = 50, int closest_matches = 20);
 
           std::vector<double> getAvgDistanceComputations();
 
