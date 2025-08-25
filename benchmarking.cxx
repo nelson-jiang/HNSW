@@ -15,6 +15,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <cstdint>
+#include <climits>
 
 #include "Augmented_HNSW/Core/augmentedHNSW.hpp"
 #include "Augmented_HNSW/StoredResults/storedResults.hpp"
@@ -146,6 +147,8 @@ int main(){ // start of main() function
 
     std::cout << "Total loaded: " << groundtruth_container.size() << " ground truths" << std::endl;
 
+
+
     /* const std::string results_path = ... ; // Augmented_HNSW/Benchmarks/1Results/ */
 
 
@@ -158,8 +161,8 @@ int main(){ // start of main() function
 
     std::vector<Configs> all_configs = { // a container to store all the configuration instances to test --- there are exactly FIVE
         
-        Configs(nullptr, "", ""), // the original HNSW search baseline
-        // Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
+        // Configs(nullptr, "", ""), // the original HNSW search baseline
+        Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
         // Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
         // Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
         // Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
@@ -175,7 +178,7 @@ int main(){ // start of main() function
 
 
 
-        std::vector<int> budgets = {1000,2000,3000,4000,5000,6000,7000,8000,9000,10000}; // the Budgets to use for the Augmented Search
+        std::vector<int> budgets = {1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000}; // the Budgets to use for the Augmented Search
 
         for(int each_budget : budgets){ // loop through all the Budgets
             
@@ -191,9 +194,9 @@ int main(){ // start of main() function
                 const std::string heuristic_to_use = each_config.heuristic;
                 const std::string completion_to_use = each_config.completion;
                 std::multimap<int, StoredResults>* cache_to_use = each_config.cache_ptr;
-                SearchResults search_results = AHNSW.searchKNNAugmented(current_testing_point, k_to_use, each_budget, heuristic_to_use, completion_to_use, cache_to_use); // do the Augmented Search
+                SearchResults search_results = AHNSW.searchKNNAugmented(current_testing_point, k_to_use, each_budget, heuristic_to_use, completion_to_use, cache_to_use, 1000, 1, 50, 5); // do the Augmented Search
 
-                std::vector<int> kNN = search_results.neighbors_ids; // grab the `predicted`kNN for the current testing point
+                std::vector<int> kNN = search_results.neighbors_ids; // grab the `predicted` kNN for the current testing point
                 
                    
                 

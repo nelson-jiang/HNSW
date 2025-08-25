@@ -54,7 +54,7 @@ int main(){ // start of main() function
     std::cout << "Querying the training points and storing results into Cache..." << std::endl;
     
     std::multimap<int, StoredResults>* cache_ptr = new std::multimap<int, StoredResults>(); // instantiate a multimap on the Heap to act as the cache
-                                                                                                // KEY: entry point ID, VALUE: StoredResults object
+                                                                                                // KEY: ground layer entry point ID, VALUE: StoredResults object
 
     
     

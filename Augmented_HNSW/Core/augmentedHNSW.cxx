@@ -68,10 +68,6 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
 
    
 
-
-
-
-
                                                                                      /* Get the matched training points for the query */
     
     std::vector<StoredResults> matched_queries; // initialize a container for the matched training points
@@ -114,7 +110,7 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
     else { // Case 2: Caching enabled AND at least match_threshold similar queries --> use optimization approach
 
 
-                                                               /* Randomly sample up to maxQueries from matched_queries*/
+                                                               /* Randomly sample up to max_matches from matched_queries*/
         
         if(matched_queries.size() > static_cast<size_t>(max_matches)){
             
@@ -144,13 +140,13 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
 
         matched_queries.clear();
         std::vector<double> dqt_vec;
-        for(auto& [stored_result, d_qt] : matched_with_distances){
+        for(auto& [stored_result, d_qt] : matched_with_distances){ // putting the closest matches back into the matched_queries container and also storing d(q,t) for each match
             matched_queries.push_back(stored_result);
             dqt_vec.push_back(d_qt);
         }
 
-        
-        
+
+
         
                                                                        /* Heuristics Phase*/
 
@@ -181,6 +177,7 @@ SearchResults AugmentedHNSW::searchKNNAugmented(const Point& q, int k, int budge
         delete hs; // delete the ptr to the Heuristic Strategy
         delete cs; // delete the ptr to the Completion Strategy
         return query_search_results; // return the SearchResults instance
+        
 
     } // end of case 2
 
