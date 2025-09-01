@@ -85,7 +85,7 @@ New Query → Find GLEP → Query Cache → GLEP Matching
          - fill in the code starting on line 269 to create a graph of the results
 
          - Everytime you want to "tweak any knobs",
-            - create a new folder within HNSW/Augmented_HNSW/Benchmarks/Benchmarking GIST1M named 2Results, 3Results etc...
+            - create a new folder within HNSW/Augmented_HNSW/Benchmarks/Benchmarking GIST1M
             - change results_path to the name of the newly created folder
 
 
