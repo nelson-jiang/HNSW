@@ -162,10 +162,10 @@ int main(){ // start of main() function
     std::vector<Configs> all_configs = { // a container to store all the configuration instances to test --- there are exactly FIVE
         
         // Configs(nullptr, "", ""), // the original HNSW search baseline
-        Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
-        // Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
-        // Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
-        // Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
+        // Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
+        Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
+        Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
+        Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
     };
     
     for(const Configs& each_config : all_configs){ // loop through all the Configurations
@@ -220,7 +220,7 @@ int main(){ // start of main() function
                                                                                                                                         // if recalls not empty, do left of the :, else do right of the :
             
             
-            // write the results for the current config and budget to some file and put the file into the results path
+            // OPTIONAL TODO: write the results for the current config and budget to some file and put the file into the results path
 
 
             // print the results for the current configuration and budget to the console
@@ -261,11 +261,9 @@ int main(){ // start of main() function
 
 
    /*
+    OPTIONAL TODO:
+
     std::cout << "Generating plot and visual analysis of the benchmarked results..." << std::endl;
-
-
-
-
 
     
          // look at the written file in the results path
@@ -275,16 +273,6 @@ int main(){ // start of main() function
          // using Python scripts
       
     
-    
-
-    
-
-
-
-
-
-
-
 
     std::cout << "Success! You have generated the plot and visual analysis of the benchmarked results" << std::endl;
     */
