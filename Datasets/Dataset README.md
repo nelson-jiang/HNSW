@@ -1,6 +1,6 @@
 # Datasets
 
-MUST DO: Download and extract the GIST1M dataset and put into this folder HNSW/Datasets
+MUST DO: Download and extract the GIST1M dataset from the source link and put into this folder HNSW/Datasets
 
 This folder contains the GIST1M dataset used for benchmarking the Augmented HNSW.
 
