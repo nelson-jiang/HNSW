@@ -1,16 +1,15 @@
 cache_gist1M.cache
 hnswIndex_gist1M.hnsw
 Datasets/.DS_Store
-Datasets/README.md
 Datasets/gist.tar.gz
 Datasets/gist1M/gist_base.fvecs
 Datasets/gist1M/gist_groundtruth.ivecs
 Datasets/gist1M/gist_learn.fvecs
 Datasets/gist1M/gist_query.fvecs
-Datasets/siftSmall/siftsmall_base.fvecs
-Datasets/siftSmall/siftsmall_groundtruth.ivecs
-Datasets/siftSmall/siftsmall_learn.fvecs
-Datasets/siftSmall/siftsmall_query.fvecs
+
+
+
+
 
 
 

@@ -149,7 +149,7 @@ int main(){ // start of main() function
 
 
 
-    /* const std::string results_path = ... ; // Augmented_HNSW/Benchmarks/1Results/ */
+    /* const std::string results_path = ... ; // Augmented_HNSW/Benchmarks/Benchamark GIST1M/1Results/ */
 
 
 
@@ -265,7 +265,7 @@ int main(){ // start of main() function
 
     std::cout << "Generating plot and visual analysis of the benchmarked results..." << std::endl;
 
-    
+
          // look at the written file in the results path
          
          // generate the plot and visual analysis of the results

@@ -69,7 +69,7 @@ int main(){ // start of main() function
         const std::string heuristic_choice = "";
         const std::string completion_choice = "";
         std::multimap<int, StoredResults>* cache_to_use = nullptr;
-        SearchResults current_search_results = AHNSW.searchKNNAugmented(current_training_point, k, budget, heuristic_choice, completion_choice, cache_to_use /*more parameters here but they're set to defaults*/); // peform augmented search for current training point's k nearest neighbors
+        SearchResults current_search_results = AHNSW.searchKNNAugmented(current_training_point, k, budget, heuristic_choice, completion_choice, cache_to_use, 1000, -1, -1, -1); // peform augmented search for current training point's k nearest neighbors
 
 
         // grab the results `pieces` from the current search

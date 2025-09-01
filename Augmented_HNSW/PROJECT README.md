@@ -1,155 +1,94 @@
 # Augmented HNSW 
 
-An augmented HNSW index with caching and optimization heuristics.
+   An augmented HNSW index with caching and optimization heuristics.
 
 ## Overview
 
 Augmented HNSW improves k-NN search performance through:
-- **Query Caching**: Stores results and ground layer entry points from training queries
-- **Ground Layer Entry Point Matching**: Analyzes ground layer entry points to find "similar" training queries
-- **Optimization Heuristics**: Heuristics that filter down Nearest Neighbor candidates
+  - **Cache Construction**: Stores results and ground layer entry points (GLEP) from training points
+  - **Ground Layer Entry Point (GLEP) Matching**: For each new query, look into Cache to find matching ground layer entry points to obtain "similar" training points
+  - **Optimization Heuristics**: Two layers of heuristics that filter down Nearest Neighbor candidates
 
 ## Augmented SearchKNN Workflow
 
 ```
-New Query → Search Trail → Query Cache → Trail Matching
+New Query → Find GLEP → Query Cache → GLEP Matching
                                              ↓
-                                    Matches Found?
+                                    More than max_threshold matches Found?
                                        ↙        ↘
                                      No         Yes
                                      ↓           ↓
-                             Full Search   Initial Filtering
+                             Ordinary Search   Prepooling (Sample up to max_matches and select the nearest closest_matches matches)
                                              ↓
                                     Heuristic Applied
                                              ↓
                                     Completion Strategy
                                              ↓
-                                      Final Results
+                                    Final kNN Results for New Query
 ```
 
 ## Heuristics (Choose One)
 
-### 1. Triangle Inequality Heuristic
-
-
-### 2. Overlap Heuristic
-
-
-
-
+    1. Triangle Inequality Heuristic
+    2. Overlap Heuristic
 
 ## Completion Strategies (Choose One)
 
-After heuristics filter candidates, choose a completion strategy:
+    1. Simple k-NN
+    2. Beam Search
 
-### 1. Simple k-NN
-- Computes distances to all filtered candidates
-- Fast and straightforward
-- Best when heuristics are highly effective
-
-### 2. Beam Search
-- Uses filtered candidates as entry points
-- Explores the graph with beam width of 10
-- Can discover better neighbors beyond initial candidates
-- Best when quality is critical
+======================================================================================================================================
 
 
+## Usage of This Project
+
+   1. Construct an HNSW index
+      - Access buildSaveIndex.cxx
+      - Edit the Parameters to your choosing (lines 53-57)
+      - Compile using the command "g++ -std=c++17 -O3 -o buildSaveIndex buildSaveIndex.cxx baseHNSW.cxx"
+      - Run using the command "./buildSaveIndex" 
+      - Index will be saved to a file named "hnswIndex_gist1M.hnsw"
+
+   2. Construct a Cache using Training Points
+      - Access buildSaveCache.cxx
+      - Edit the Parameter "k" to your choosing (line 67)
+
+      - Compile using the command "g++ -std=c++17 -O3 -o buildSaveCache \
+      buildSaveCache.cxx \
+      Augmented_HNSW/Core/augmentedHNSW.cxx \
+      Augmented_HNSW/Tracker/tracker.cxx \
+      Augmented_HNSW/Completion/beam_search.cxx \
+      Augmented_HNSW/Completion/simple_knn.cxx \
+      Augmented_HNSW/Heuristics/overlap.cxx \
+      Augmented_HNSW/Heuristics/triangle_inequality.cxx \
+      baseHNSW.cxx"
+
+      - Run using the command "./buildSaveCache"
+      - Cache will be saved to a file named "cache_gist1M.cache"
 
 
+   3. Run the benchmarking
+      - Access benchmarking.cxx
+      - Edit the Parameters "k_to_use" (line 192) and the trailing four parameters on line 197 to your choosing
+          - the trailing four parameters are ef, match_threshold, max_matches, closest_matches
+
+      - Compile using the command "g++ -std=c++17 -O3 -o benchmarking benchmarking.cxx Augmented_HNSW/Core/augmentedHNSW.cxx baseHNSW.cxx Augmented_HNSW/Tracker/tracker.cxx Augmented_HNSW/Heuristics/overlap.cxx Augmented_HNSW/Heuristics/triangle_inequality.cxx Augmented_HNSW/Completion/simple_knn.cxx Augmented_HNSW/Completion/beam_search.cxx"
+
+      - Run using the command "./benchmarking"
+      - Results will be printed to the console
+
+      - OPTIONAL TO DO:
+         - Create a visual of the results
+         
+         - Access benchmarking.cxx
+         - fill in the code on line 223 to store data file to results_path
+         - fill in the code starting on line 269 to create a graph of the results
+
+         - Everytime you want to "tweak any knobs",
+            - create a new folder within HNSW/Augmented_HNSW/Benchmarks/Benchmarking GIST1M named 2Results, 3Results etc...
+            - change results_path to the name of the newly created folder
 
 
-
-## Usage
-
-```cpp
-// Create HNSW with caching
-HNSWCache index(M, Mmax, Mmax0, efConstruction, mL);
-index.setCachingEnabled(true);
-
-// Choose ONE heuristic
-// Option 1: Triangle Inequality
-auto ti = std::make_unique<TriangleInequalityHeuristic>(&index);
-manager.registerHeuristic("triangle_inequality", std::move(ti));
-manager.setActiveHeuristic("triangle_inequality");
-
-// Option 2: Overlap 
-auto overlap = std::make_unique<OverlapHeuristic>(&index);
-manager.registerHeuristic("overlap", std::move(overlap));
-manager.setActiveHeuristic("overlap");
-
-// Choose ONE completion strategy
-strategy_manager.setActiveStrategy("simple_knn");  // or "beam_search"
-```
-
-## Test Configurations
-
-
-### Experimental Configurations
-
-Configurations designed for systematic comparison:
-1. **Original HNSW**: Original HNSW (no use of Cache) is a baseline
-2. **ti_knn**: Triangle Inequality + Simple k-NN
-3. **ti_beam**: Triangle Inequality + Beam Search
-4. **overlap_knn**: Overlap + Simple k-NN
-5. **overlap_beam**: Overlap + Beam Search
-
-
-## Benchmarking Notes
-
-### Cache Management for Fair Comparison
-When benchmarking different configurations:
-- **Cache is pre-populated** with 1000 queries before any benchmarks start
-- **Each configuration starts with the SAME pre-populated cache**
-- Additional queries cached during a run are discarded before the next configuration
-- This ensures fair comparison while leveraging realistic cache benefits
-
-Example:
-```cpp
-// Pre-populate cache
-for (int i = 0; i < 1000; ++i) {
-    index.searchKNN(queries[i], k, ef);
-}
-auto prepopulated_state = index.saveCacheState();
-
-// Each configuration starts with same pre-populated cache
-for (const auto& config : configurations) {
-    index.restoreCacheState(prepopulated_state);  // Back to 1000 queries
-    benchmarkConfiguration(config, index, queries);
-}
-```
-
-Benefits:
-- All configurations benefit equally from cache warm-up
-- Prevents cache contamination between runs
-- More realistic than starting with empty cache
-- Consistent and reproducible results
-
-## Building
-
-```bash
-cd HNSW_Core
-make all
-
-# Run example
-./modular_heuristics_example
-```
-
-## Performance
-
-Typical improvements:
-- **Triangle Inequality**: 20-35% fewer distance computations
-- **Overlap Heuristic**: 15-30% fewer distance computations  
-- **Query time**: 15-30% faster overall
-- **Recall**: Maintained at target levels
-
-## Files
-
-- `HNSW_Core/`: Core HNSW implementation with caching
-- `HNSW_Heuristics/`: Triangle Inequality heuristic implementation
-- `HNSW_Examples/`: Usage examples
-- `HNSW_Metrics/`: Performance measurement tools
-- `test_configurations.hpp`: Predefined experiment configurations
-- `modular_heuristics_example.cpp`: Example showing both heuristics 
 
 
 
