@@ -92,7 +92,7 @@ int main(){ // start of main() function
         
     } // end of looping through all of the training points                                         
 
-    // NOTE: Cache was built using ef of 1000 
+    
 
 
                                                                                                      /* Save the Cache */

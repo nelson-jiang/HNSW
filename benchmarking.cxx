@@ -16,6 +16,7 @@
 #include <stdexcept>
 #include <cstdint>
 #include <climits>
+#include <iomanip>
 
 #include "Augmented_HNSW/Core/augmentedHNSW.hpp"
 #include "Augmented_HNSW/StoredResults/storedResults.hpp"
@@ -149,20 +150,25 @@ int main(){ // start of main() function
 
 
 
-    /* const std::string results_path = ... ; // Augmented_HNSW/Benchmarks/Benchamark GIST1M/1Results/ */
+    const std::string results_path = "Augmented_HNSW/Benchmarks/Benchmark GIST1M/1Results/" ; // Augmented_HNSW/Benchmarks/Benchmark GIST1M/1Results/ 
 
 
 
                                                                          /* Doing the benchmarking */
+
+    
+    // create CSV file for writing results                                                                     
+    std::ofstream csv_file(results_path + "benchmark_results.csv");
+    if(!csv_file){std::cerr << "Error: could not create CSV file in /1Results directory" << std::endl; return 1;}
+    csv_file << "config_name, budget, avg_recall, avg_total_dc, glep_dc, prepooling_dc, heuristics_dc, completion_dc, original_search_dc" << std::endl; // write CSV headers                                                             
 
 
     std::cout << "Benchmarking the Augmented HNSW Index..." << std::endl;
 
 
     std::vector<Configs> all_configs = { // a container to store all the configuration instances to test --- there are exactly FIVE
-        
-        // Configs(nullptr, "", ""), // the original HNSW search baseline
-        // Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
+        Configs(nullptr, "", ""), // the original HNSW search baseline
+        Configs(cache_ptr, "TRI", "SIMPLE"), // the Augmented Search with the TRI heuristic and SIMPLE completion
         Configs(cache_ptr, "TRI", "BEAM"), // the Augmented Search with the TRI heuristic and BEAM completion
         Configs(cache_ptr, "OVERLAP", "SIMPLE"), // the Augmented Search with the OVERLAP heuristic and SIMPLE completion
         Configs(cache_ptr, "OVERLAP", "BEAM") // the Augmented Search with the OVERLAP heuristic and BEAM completion
@@ -220,10 +226,33 @@ int main(){ // start of main() function
                                                                                                                                         // if recalls not empty, do left of the :, else do right of the :
             
             
-            // OPTIONAL TODO: write the results for the current config and budget to some file and put the file into the results path
+            // write the results for the [current config and budget] to csv file
+            std::string config_name;
+            if(!each_config.cache_ptr){config_name = "baseline";}
+            else{config_name = "cache + " + each_config.heuristic + " + " + each_config.completion;}
+
+            csv_file << config_name << ","
+                     << each_budget << ","
+                     << std::fixed << std::setprecision(6) << avg_recall << "," // write recall
+                     << std::fixed << std::setprecision(2) << avg_distance_computations[0] << ",";  // write total dc
+            if(each_config.cache_ptr){ // current config is one of the optimizations 
+                csv_file << avg_distance_computations[1] << "," // write glep dc
+                         << avg_distance_computations[3] << "," // write prepooling dc
+                         << avg_distance_computations[4] << "," // write heuristics dc
+                         << avg_distance_computations[5] << "," // write completion dc
+                         << "0"; // write original search dc (not used in cached case)
+            }
+            else{ // current config is original hnsw search
+                csv_file << avg_distance_computations[1] << "," // write glep dc
+                         << "0" << ","  // write prepooling dc (not used in baseline)
+                         << "0" << "," // write heuristics dc (not used in baseline)
+                         << "0" << "," // write completion dc (not used in baseline)
+                         << avg_distance_computations[2]; // write original search dc
+            }
+            csv_file << std::endl;
 
 
-            // print the results for the current configuration and budget to the console
+            // print the results for the [current configuration and budget] to the console
             if(each_config.cache_ptr){ // current configuration is NOT the original HNSW search === use the optimizations
                 std::cout << "    Average Recall@10: " << avg_recall << std::endl;
                 std::cout << "    Average Total Distance Computations: " << avg_distance_computations[0] << std::endl;
@@ -251,31 +280,11 @@ int main(){ // start of main() function
 
     } // end of looping through all the Configurations
     std::cout << "You have completed benchmarking the Augmented HNSW Index" << std::endl;
+    csv_file.close(); // close the CSV file
 
-    
     delete cache_ptr;
 
 
-
-
-
-
-   /*
-    OPTIONAL TODO:
-
-    std::cout << "Generating plot and visual analysis of the benchmarked results..." << std::endl;
-
-
-         // look at the written file in the results path
-         
-         // generate the plot and visual analysis of the results
-
-         // using Python scripts
-      
-    
-
-    std::cout << "Success! You have generated the plot and visual analysis of the benchmarked results" << std::endl;
-    */
 
     return 0;
     
