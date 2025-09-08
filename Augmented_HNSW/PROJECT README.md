@@ -78,12 +78,7 @@ New Query → Find GLEP → Query Cache → GLEP Matching
       - Results will be printed to the console
 
       - OPTIONAL TO DO:
-         - Create a visual of the results
          
-         - Access benchmarking.cxx
-         - fill in the code on line 223 to store data file to results_path
-         - fill in the code starting on line 269 to create a graph of the results
-
          - Everytime you want to "tweak any knobs",
             - create a new folder within HNSW/Augmented_HNSW/Benchmarks/Benchmark GIST1M
             - change results_path to the name of the newly created folder
